@@ -12,6 +12,15 @@
   font-weight: bold;
 }
 
+.navbar-brand a {
+  color: #e50914;
+  text-decoration: none;
+}
+
+.navbar-brand a:hover {
+  color: #f40612;
+}
+
 .navbar-links {
   display: flex;
   gap: 2rem;
@@ -22,10 +31,13 @@
   padding: 0.5rem 1rem;
   border-radius: 4px;
   transition: background-color 0.2s;
+  color: #ffffff;
+  text-decoration: none;
 }
 
 .nav-link:hover {
   background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
 }
 
 @media (max-width: 768px) {

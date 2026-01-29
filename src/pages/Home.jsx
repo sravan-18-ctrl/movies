@@ -1,4 +1,3 @@
-
 import MovieCard from "../components/MovieCard";
 import { useState, useEffect } from "react";
 import { searchMovies, getPopularMovies } from "../services/api";
@@ -16,7 +15,7 @@ function Home() {
         const popularMovies = await getPopularMovies();
         setMovies(popularMovies);
       } catch (err) {
-        console.log(err);
+        console.error("Error loading popular movies:", err);
         setError("Failed to load movies...");
       } finally {
         setLoading(false);
@@ -28,19 +27,34 @@ function Home() {
 
   const handleSearch = async (e) => {
     e.preventDefault();
-    if (!searchQuery.trim()) return
-    if (loading) return
+    if (!searchQuery.trim()) return;
+    if (loading) return;
 
-    setLoading(true)
+    setLoading(true);
     try {
-        const searchResults = await searchMovies(searchQuery)
-        setMovies(searchResults)
-        setError(null)
+      const searchResults = await searchMovies(searchQuery);
+      setMovies(searchResults);
+      setError(null);
     } catch (err) {
-        console.log(err)
-        setError("Failed to search movies...")
+      console.error("Error searching movies:", err);
+      setError("Failed to search movies...");
     } finally {
-        setLoading(false)
+      setLoading(false);
+    }
+  };
+
+  const handleClearSearch = async () => {
+    setSearchQuery("");
+    setLoading(true);
+    try {
+      const popularMovies = await getPopularMovies();
+      setMovies(popularMovies);
+      setError(null);
+    } catch (err) {
+      console.error("Error loading popular movies:", err);
+      setError("Failed to load movies...");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -54,15 +68,29 @@ function Home() {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
-        <button type="submit" className="search-button">
+        <button type="submit" className="search-button" disabled={loading}>
           Search
         </button>
+        {searchQuery && (
+          <button 
+            type="button" 
+            className="clear-button" 
+            onClick={handleClearSearch}
+            disabled={loading}
+          >
+            Clear
+          </button>
+        )}
       </form>
 
-        {error && <div className="error-message">{error}</div>}
+      {error && <div className="error-message">{error}</div>}
 
       {loading ? (
         <div className="loading">Loading...</div>
+      ) : movies.length === 0 ? (
+        <div className="no-movies">
+          <p>No movies found. Try a different search term.</p>
+        </div>
       ) : (
         <div className="movies-grid">
           {movies.map((movie) => (
